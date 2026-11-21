@@ -1,31 +1,47 @@
-def dls(edges, start, limit):
-    graph = {}
+def dls(graph, current, goal, limit, path=None):
+    if path is None:
+        path = [current]
 
-    for edge in edges:
-        a, b = edge
-        if a not in graph:
-            graph[a] = []
-        if b not in graph:
-            graph[b] = []
-        graph[a].append(b)
-        graph[b].append(a)
+    if current == goal:
+        return path
 
-    visited = set();
-    stack = [(start, 0)]
+    if limit <= 0:
+        return None
 
-    while stack:
-        node, depth = stack.pop();
+    for neighbor in graph.get(current, []):
+        if neighbor not in path:   # avoid cycles within the current path
+            result = dls(graph, neighbor, goal, limit - 1, path + [neighbor])
+            if result is not None:
+                return result
 
-        if node in visited:
-            continue
-        visited.add(node)
-        print(node, "depth:", depth)
-        if depth < limit:
-            for neighbor in reversed(graph[node]):
-                if neighbor not in visited:
-                    stack.append((neighbor, depth + 1))
+    return None
 
 
+# ---- Take the graph as input ----
+graph = {}
+n = int(input("Enter number of nodes: "))
 
-edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [3, 6], [4, 7], [5, 8], [6, 9], [7, 10]]
-dls(edges, 0, 2);
+for i in range(1, n + 1):
+    node = input("Enter node " + str(i) + ": ")
+    neighbors = input("Enter neighbors of " + node + " (separated by spaces): ").split()
+    graph[node] = neighbors
+
+# ---- Take start, goal, and limit as input ----
+start = input("Enter start node: ")
+goal = input("Enter goal node: ")
+limit = int(input("Enter depth limit: "))
+
+# ---- Check that the nodes exist ----
+if start not in graph or goal not in graph:
+    print("Start or goal node is not in the graph")
+else:
+    path = dls(graph, start, goal, limit)
+
+    if path:
+        print("Start node:", start)
+        print("Goal node:", goal)
+        print("Depth limit:", limit)
+        print("Path:", " -> ".join(path))
+        print("Steps:", len(path) - 1)
+    else:
+        print(f"No path found from {start} to {goal} within depth limit {limit}")

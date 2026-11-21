@@ -1,46 +1,57 @@
-def dls(edges, start, limit, goal):
-    graph = {}
+def dls(graph, current, goal, limit, path=None):
+    if path is None:
+        path = [current]
 
-    # Build adjacent list representation of the graph
-    for edge in edges:
-        a, b = edge
-        if a not in graph:
-            graph[a] =[]
-        if b not in graph:
-            graph[b] =[]
-        graph[a].append(b)
-        graph[b].append(a)
-    
-    visited = set()
-    stack = [(start, 0)]
+    if current == goal:
+        return path
 
-    while stack:
-        node, depth = stack.pop()
+    if limit <= 0:
+        return None
 
-        if node in visited:
-            continue
-        
-        visited.add(node)
+    for neighbor in graph.get(current, []):
+        if neighbor not in path:
+            result = dls(graph, neighbor, goal, limit - 1, path + [neighbor])
+            if result is not None:
+                return result
 
-        if node == goal:
-            print("Goal found:", node, "at depth:", depth)
-            return True
-
-        if depth < limit:
-            for neighbor in reversed(graph[node]):
-                if neighbor not in visited:
-                    stack.append((neighbor, depth + 1))
+    return None
 
 
-def ids(edges, start, goal):
-    limit = 0
-    while True:
-        print("\nDepth limit:", limit)
-        found = dls(edges, start, limit, goal)
-        if found:
-            return
-        limit += 1;
+def ids(graph, start, goal, max_depth):
+    for limit in range(max_depth + 1):
+        print(f"Searching at depth limit: {limit}")
+        path = dls(graph, start, goal, limit)
+        if path is not None:
+            return path, limit
+    return None, None
 
 
-edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [3, 6], [4, 7], [5, 8], [6, 9], [7, 10]]
-ids(edges, 0, 10);
+# ---- Take the graph as input ----
+graph = {}
+n = int(input("Enter number of nodes: "))
+
+for i in range(1, n + 1):
+    node = input("Enter node " + str(i) + ": ")
+    neighbors = input("Enter neighbors of " + node + " (separated by spaces): ").split()
+    graph[node] = neighbors
+
+# ---- Take start, goal, and max depth as input ----
+start = input("Enter start node: ")
+goal = input("Enter goal node: ")
+max_depth = int(input("Enter maximum depth to search: "))
+
+# ---- Check that the nodes exist ----
+if start not in graph or goal not in graph:
+    print("Start or goal node is not in the graph")
+else:
+    path, depth_found = ids(graph, start, goal, max_depth)
+
+    if path:
+        print("\nGoal found!")
+        print("Start node:", start)
+        print("Goal node:", goal)
+        print("Found at depth limit:", depth_found)
+        print("Path:", " -> ".join(path))
+        print("Steps:", len(path) - 1)
+    else:
+        print(f"\nNo path found from {start} to {goal} within depth {max_depth}")

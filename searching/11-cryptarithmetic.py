@@ -61,11 +61,13 @@ def cryptarithmetic(word1, word2, result):
     print("No solution found.")
 
 
-word1 = "SEND"
-word2 = "MORE"
-result = "MONEY"
+# ---- Take words and result as input ----
+word1 = input("Enter word 1 (e.g. SEND): ").strip().upper()
+word2 = input("Enter word 2 (e.g. MORE): ").strip().upper()
+result = input("Enter result word (e.g. MONEY): ").strip().upper()
 
 cryptarithmetic(word1, word2, result)
+
 
 
 

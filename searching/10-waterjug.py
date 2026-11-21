@@ -89,8 +89,9 @@ def print_solution(parent, goal):
     print("\nGoal reached!")
 
 
-capacity1 = 4
-capacity2 = 3
-target = 2
+# ---- Take capacities and target as input ----
+capacity1 = int(input("Enter capacity of Jug 1: "))
+capacity2 = int(input("Enter capacity of Jug 2: "))
+target = int(input("Enter target amount: "))
 
 water_jug(capacity1, capacity2, target)
